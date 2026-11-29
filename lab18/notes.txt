@@ -1,0 +1,12 @@
+Laboratory Work No. 18
+Build a User-Level Thread Switch
+
+Observe question:
+What exactly does thread_switch save and load? Why is ra the register that makes execution continue in the other thread?
+
+Answer:
+The thread_switch routine saves the outgoing thread's return address (ra), stack pointer (sp), and twelve callee-saved registers (s0 through s11) into its context structure. It then restores the same fourteen registers from the incoming thread's context. Each field occupies eight bytes, so the saved context occupies 112 bytes. Restoring sp selects the incoming thread's stack, while restoring s0 through s11 preserves values across the function call.
+
+The ret instruction transfers execution to the address held in ra. For a previously suspended thread, the restored ra points to the instruction following its earlier call to thread_switch, allowing that thread to resume. For a newly created thread, ra is initialized to the worker function address and sp to the top of its own aligned stack. Therefore, its first switch starts the worker function.
+
+The observed uthread execution started all three workers and alternated in the order C, A, B. Each counted from 0 to 99 and reported 100 completed iterations, for a total of 300 iterations. When all workers finished, the scheduler printed "thread_schedule: no runnable threads" and the xv6 shell prompt returned. This demonstrates cooperative context switching in user space.
